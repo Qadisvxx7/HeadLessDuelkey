@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Keys - 22S DUELS</title>
+<style>
+* {margin: 0;padding: 0;box-sizing: border-box;}
+body {font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;min-height: 100vh;display: flex;justify-content: center;align-items: center;padding: 20px;overflow: hidden;position: relative;gap: 20px;}
+.background {position: fixed;top: 0;left: 0;width: 100%;height: 100%;background: linear-gradient(to bottom, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);z-index: -3;}
+.moon {position: fixed;top: 10%;right: 15%;width: 120px;height: 120px;background: radial-gradient(circle at 30% 30%, #fff, #e8e8e8);border-radius: 50%;box-shadow: 0 0 60px rgba(255, 255, 255, 0.5);z-index: -2;}
+.trees {position: fixed;bottom: 0;left: 0;width: 100%;height: 40%;background: linear-gradient(to top, #000 0%, transparent 100%);z-index: -1;}
+.tree {position: absolute;bottom: 0;width: 0;height: 0;border-left: 30px solid transparent;border-right: 30px solid transparent;border-bottom: 200px solid rgba(10, 20, 15, 0.9);}
+.tree:nth-child(1) { left: 5%; }
+.tree:nth-child(2) { left: 15%; opacity: 0.8; }
+.tree:nth-child(3) { left: 25%; }
+.tree:nth-child(4) { left: 40%; opacity: 0.7; }
+.tree:nth-child(5) { left: 55%; }
+.tree:nth-child(6) { left: 70%; opacity: 0.8; }
+.tree:nth-child(7) { left: 85%; }
+.tree:nth-child(8) { left: 95%; opacity: 0.7; }
+.rain {position: fixed;top: 0;left: 0;width: 100%;height: 100%;pointer-events: none;z-index: 1;}
+.drop {position: absolute;bottom: 100%;width: 2px;height: 50px;background: linear-gradient(to bottom, transparent, rgba(174, 194, 224, 0.5));animation: fall linear infinite;}
+@keyframes fall {to { transform: translateY(100vh); }}
+.container {background: rgba(15, 20, 35, 0.85);backdrop-filter: blur(20px);border-radius: 30px;padding: 35px;box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);max-width: 380px;width: 100%;position: relative;z-index: 2;border: 1px solid rgba(255, 255, 255, 0.1);}
+h1 {background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;text-align: center;margin-bottom: 25px;font-size: 26px;font-weight: 700;}
+.form-group {margin-bottom: 18px;}
+label {display: block;margin-bottom: 8px;color: #aec2e0;font-weight: 600;font-size: 13px;text-transform: uppercase;letter-spacing: 1px;}
+input, select {width: 100%;padding: 12px;border: 2px solid rgba(102, 126, 234, 0.3);border-radius: 12px;font-size: 14px;background: rgba(255, 255, 255, 0.05);color: #fff;transition: all 0.3s;}
+input:focus, select:focus {outline: none;border-color: #667eea;background: rgba(255, 255, 255, 0.1);box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);}
+select option {background: #1a1f3a;color: #fff;}
+button {width: 100%;padding: 14px;background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);color: white;border: none;border-radius: 12px;font-size: 15px;font-weight: 700;cursor: pointer;transition: all 0.3s;text-transform: uppercase;letter-spacing: 1.5px;box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);}
+button:hover {transform: translateY(-2px);box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);}
+button:disabled {opacity: 0.5;cursor: not-allowed;}
+.result {margin-top: 20px;padding: 18px;background: rgba(102, 126, 234, 0.1);border-radius: 15px;display: none;border: 1px solid rgba(102, 126, 234, 0.3);}
+.result.show {display: block;animation: slideIn 0.4s ease;}
+@keyframes slideIn {from {opacity: 0;transform: translateY(15px);}to {opacity: 1;transform: translateY(0);}}
+.result h3 {color: #4CAF50;margin-bottom: 12px;font-size: 16px;text-align: center;}
+.key-display {background: rgba(0, 0, 0, 0.4);padding: 15px;border-radius: 12px;margin: 12px 0;word-break: break-all;font-family: 'Courier New', monospace;font-size: 14px;border: 2px solid rgba(102, 126, 234, 0.5);text-align: center;color: #fff;}
+.info {color: #aec2e0;font-size: 12px;margin-top: 10px;text-align: center;}
+.copy-btn {margin-top: 12px;padding: 10px;background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);font-size: 13px;}
+.hidden {display: none;}
+.error {color: #ff6b6b;text-align: center;margin-top: 12px;font-size: 13px;font-weight: 600;}
+.success {color: #4CAF50;text-align: center;margin-top: 12px;font-size: 13px;font-weight: 600;}
+.logout-btn {margin-top: 18px;background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);padding: 10px;font-size: 12px;}
+.keys-sidebar {background: rgba(15, 20, 35, 0.85);backdrop-filter: blur(20px);border-radius: 30px;padding: 25px;box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);max-width: 350px;width: 100%;max-height: 600px;overflow-y: auto;position: relative;z-index: 2;border: 1px solid rgba(255, 255, 255, 0.1);display: none;}
+.keys-sidebar.show {display: block;}
+.keys-sidebar h2 {color: #667eea;font-size: 20px;margin-bottom: 20px;text-align: center;}
+.keys-sidebar::-webkit-scrollbar {width: 8px;}
+.keys-sidebar::-webkit-scrollbar-track {background: rgba(255, 255, 255, 0.05);border-radius: 10px;}
+.keys-sidebar::-webkit-scrollbar-thumb {background: rgba(102, 126, 234, 0.5);border-radius: 10px;}
+.key-item {background: rgba(255, 255, 255, 0.05);padding: 15px;margin-bottom: 12px;border-radius: 12px;border-left: 3px solid #667eea;transition: all 0.3s;}
+.key-item:hover {background: rgba(255, 255, 255, 0.1);transform: translateX(5px);}
+.key-item strong {color: #667eea;font-size: 13px;word-break: break-all;}
+.key-item small {color: #aec2e0;font-size: 11px;}
+.wrapper {display: flex;gap: 20px;align-items: flex-start;z-index: 2;position: relative;}
+.loader {border: 3px solid rgba(255, 255, 255, 0.1);border-top: 3px solid #667eea;border-radius: 50%;width: 20px;height: 20px;animation: spin 1s linear infinite;display: inline-block;margin-left: 10px;}
+@keyframes spin {0% { transform: rotate(0deg); }100% { transform: rotate(360deg); }}
+</style>
+</head>
+<body>
+<div class="background"></div>
+<div class="moon"></div>
+<div class="trees">
+<div class="tree"></div>
+<div class="tree"></div>
+<div class="tree"></div>
+<div class="tree"></div>
+<div class="tree"></div>
+<div class="tree"></div>
+<div class="tree"></div>
+<div class="tree"></div>
+</div>
+<div class="rain" id="rain"></div>
+
+<div class="wrapper">
+<div class="keys-sidebar" id="keysSidebar">
+<h2>📋 Keys Generadas</h2>
+<div id="keysList"></div>
+</div>
+
+<div class="container">
+<div id="loginScreen">
+<h1>🔐 Acceso</h1>
+<div class="form-group">
+<label for="password">Contraseña:</label>
+<input type="password" id="password" placeholder="Ingresa la contraseña">
+</div>
+<button onclick="login()">Entrar</button>
+<div class="error" id="loginError"></div>
+</div>
+
+<div id="mainScreen" class="hidden">
+<h1>🔑 Generador</h1>
+<div class="form-group">
+<label for="duration">Duración:</label>
+<select id="duration">
+<option value="1">1 día</option>
+<option value="2">2 días</option>
+<option value="3">3 días</option>
+<option value="5">5 días</option>
+<option value="7">7 días</option>
+<option value="10">10 días</option>
+<option value="15">15 días</option>
+<option value="20">20 días</option>
+<option value="30">30 días</option>
+<option value="60">60 días</option>
+<option value="90">90 días</option>
+<option value="100">100 días</option>
+</select>
+</div>
+<button onclick="generateKey()" id="generateBtn">Generar</button>
+<div class="success" id="successMsg"></div>
+<div class="error" id="errorMsg"></div>
+<div class="result" id="result">
+<h3>✅ Key Generada</h3>
+<div class="key-display" id="keyDisplay"></div>
+<div class="info">
+<strong>Expira:</strong> <span id="expiryDisplay"></span>
+</div>
+<button class="copy-btn" onclick="copyKey()">📋 Copiar</button>
+</div>
+<button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+</div>
+</div>
+</div>
+
+<script>
+// ============================================
+// CONFIGURACIÓN - CAMBIA ESTO
+// ============================================
+const API_URL = 'http://localhost:3000'; // Cambia por tu URL del servidor
+
+const ADMIN_PASSWORDS = ['70876448', 'headless999'];
+let isLoggedIn = sessionStorage.getItem('loggedIn') === 'true';
+
+function createRain() {
+    const rainContainer = document.getElementById('rain');
+    for (let i = 0; i < 100; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'drop';
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+        drop.style.animationDelay = Math.random() * 2 + 's';
+        rainContainer.appendChild(drop);
+    }
+}
+
+createRain();
+
+if (isLoggedIn) {
+    showMainScreen();
+}
+
+function login() {
+    const password = document.getElementById('password').value;
+    const errorDiv = document.getElementById('loginError');
+    
+    if (ADMIN_PASSWORDS.includes(password)) {
+        sessionStorage.setItem('loggedIn', 'true');
+        showMainScreen();
+        errorDiv.textContent = '';
+    } else {
+        errorDiv.textContent = '❌ Contraseña incorrecta';
+    }
+}
+
+function logout() {
+    sessionStorage.removeItem('loggedIn');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('mainScreen').classList.add('hidden');
+    document.getElementById('password').value = '';
+    document.getElementById('keysSidebar').classList.remove('show');
+}
+
+function showMainScreen() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainScreen').classList.remove('hidden');
+    document.getElementById('keysSidebar').classList.add('show');
+    loadKeysFromServer();
+}
+
+// Generar key en el servidor
+async function generateKey() {
+    const duration = parseInt(document.getElementById('duration').value);
+    const btn = document.getElementById('generateBtn');
+    const errorDiv = document.getElementById('errorMsg');
+    const successDiv = document.getElementById('successMsg');
+    
+    // Limpiar mensajes
+    errorDiv.textContent = '';
+    successDiv.textContent = '';
+    
+    // Deshabilitar botón
+    btn.disabled = true;
+    btn.innerHTML = 'Generando... <span class="loader"></span>';
+    
+    try {
+        const response = await fetch(`${API_URL}/generate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ duration: duration })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            displayKey(data);
+            successDiv.textContent = '✅ Key generada y guardada en el servidor';
+            loadKeysFromServer();
+        } else {
+            errorDiv.textContent = '❌ Error al generar key: ' + (data.message || 'Error desconocido');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        errorDiv.textContent = '❌ Error de conexión con el servidor';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generar';
+    }
+}
+
+function displayKey(keyData) {
+    document.getElementById('keyDisplay').textContent = keyData.key;
+    document.getElementById('expiryDisplay').textContent = new Date(keyData.expiry).toLocaleString('es-ES');
+    document.getElementById('result').classList.add('show');
+}
+
+function copyKey() {
+    const key = document.getElementById('keyDisplay').textContent;
+    navigator.clipboard.writeText(key).then(() => {
+        alert('✅ Key copiada al portapapeles!');
+    });
+}
+
+// Cargar keys desde el servidor
+async function loadKeysFromServer() {
+    try {
+        const response = await fetch(`${API_URL}/list-keys`);
+        const data = await response.json();
+        
+        if (data.keys) {
+            displayKeysList(data.keys);
+        }
+    } catch (error) {
+        console.error('Error al cargar keys:', error);
+    }
+}
+
+function displayKeysList(keys) {
+    const listDiv = document.getElementById('keysList');
+    
+    if (keys.length === 0) {
+        listDiv.innerHTML = '<p style="color: #aec2e0; text-align: center; font-size: 13px;">No hay keys generadas</p>';
+        return;
+    }
+    
+    listDiv.innerHTML = '';
+    
+    keys.forEach((keyData) => {
+        const expiry = new Date(keyData.expiry);
+        const now = new Date();
+        const isExpired = expiry < now;
+        
+        const item = document.createElement('div');
+        item.className = 'key-item';
+        item.innerHTML = `
+            <strong>${keyData.key}</strong><br>
+            <small>Duración: ${keyData.duration} días</small><br>
+            <small>Usos: ${keyData.uses || 0}</small><br>
+            <small style="color: ${isExpired ? '#ff6b6b' : '#4CAF50'}">
+                ${isExpired ? '❌ Expirada' : '✅ Activa'}
+            </small>
+        `;
+        listDiv.appendChild(item);
+    });
+}
+
+// Enter key para login
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    if (passwordInput) {
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>

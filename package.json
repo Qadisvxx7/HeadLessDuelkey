@@ -1,0 +1,23 @@
+{
+  "name": "22s-duels-key-system",
+  "version": "1.0.0",
+  "description": "Sistema de validación de keys para 22S DUELS",
+  "main": "servidor_keys.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node servidor_keys.js",
+    "dev": "nodemon servidor_keys.js"
+  },
+  "keywords": ["roblox", "keys", "validation", "22s", "duels"],
+  "author": "22S",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
